@@ -1,0 +1,29 @@
+cff-version: 1.2.0
+message: "If you use CADENCE, please cite the paper below."
+title: "CADENCE: Temporally Coherent Whole-Body Human Mesh Recovery that Preserves Expressive Hand Motion"
+authors:
+  - family-names: Peart
+    given-names: Keniel
+  - family-names: Chauhan
+    given-names: Jagmohan
+  - family-names: Bodala
+    given-names: Indu P.
+  - family-names: Vishwakarma
+    given-names: Shelly
+repository-code: "https://github.com/keniel123/cadence"
+url: "https://keniel123.github.io/cadence"
+license: MIT
+preferred-citation:
+  type: article
+  title: "CADENCE: Temporally Coherent Whole-Body Human Mesh Recovery that Preserves Expressive Hand Motion"
+  authors:
+    - family-names: Peart
+      given-names: Keniel
+    - family-names: Chauhan
+      given-names: Jagmohan
+    - family-names: Bodala
+      given-names: Indu P.
+    - family-names: Vishwakarma
+      given-names: Shelly
+  journal: "arXiv preprint"
+  year: 2026

@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "cadence-hmr"
+version = "1.0.0"
+description = "CADENCE: temporally coherent whole-body SMPL-X recovery from monocular video"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { file = "LICENSE" }
+authors = [
+  { name = "Keniel Peart" },
+  { name = "Jagmohan Chauhan" },
+  { name = "Indu P. Bodala" },
+  { name = "Shelly Vishwakarma" },
+]
+dependencies = ["torch>=2.4", "smplx>=0.1.28", "numpy", "opencv-python", "scipy", "timm>=0.9", "einops"]
+
+[project.optional-dependencies]
+demo = ["ultralytics>=8.1", "mediapipe>=0.10", "huggingface_hub"]
+vitpose = ["onepose @ git+https://github.com/developer0hye/onepose.git"]
+test = ["pytest"]
+
+[project.urls]
+Homepage = "https://keniel123.github.io/cadence"
+Repository = "https://github.com/keniel123/cadence"
+
+[tool.setuptools.packages.find]
+include = ["cadence*"]

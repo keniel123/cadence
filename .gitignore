@@ -1,0 +1,27 @@
+# model files (downloaded, never committed)
+weights/
+body_models/
+*.pt
+*.pth
+*.ckpt
+*.task
+
+# outputs
+out/
+outputs/
+*.mp4
+
+# python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.venv/
+
+# OS / editors
+.DS_Store
+._*
+.vscode/
+.idea/

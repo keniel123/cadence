@@ -1,0 +1,14 @@
+# Install PyTorch (>= 2.4, with CUDA) first: https://pytorch.org
+torch>=2.4
+torchvision
+smplx>=0.1.28
+numpy
+opencv-python
+scipy
+timm>=0.9          # C-RADIOv4 backbone (torch.hub)
+einops
+huggingface_hub    # weight download
+ultralytics>=8.1   # YOLO11 person detector (demos)
+mediapipe>=0.10    # optional MediaPipe hand keypoints
+pytest
+onepose @ git+https://github.com/developer0hye/onepose.git   # ViTPose+ hand keypoints (paper setting)
