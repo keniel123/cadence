@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CADENCE</title>
+  <meta name="description" content="CADENCE: temporally coherent whole-body SMPL-X mesh recovery from monocular video that preserves expressive hand motion.">
+  <meta property="og:title" content="CADENCE: Temporally Coherent Whole-Body Human Mesh Recovery that Preserves Expressive Hand Motion">
+  <meta property="og:description" content="Stabilize whole-body SMPL-X video without erasing the fast finger strokes of sign language and gesture.">
+  <meta property="og:image" content="https://keniel123.github.io/cadence/static/img/qual_9.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232a78d6'/%3E%3Cpath d='M6 20 Q11 8 16 16 T26 12' stroke='white' stroke-width='3' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="static/css/style.css">
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <h1><span class="name">CADENCE</span><span class="subtitle">Temporally Coherent Whole-Body Human Mesh Recovery that Preserves Expressive Hand Motion</span></h1>
+    <ul class="authors">
+      <li><a href="https://openreview.net/profile?id=~Keniel_Peart1">Keniel Peart</a></li>
+      <li><a href="https://openreview.net/profile?id=~Jagmohan_Chauhan1">Jagmohan Chauhan</a></li>
+      <li><a href="https://openreview.net/profile?id=~Indu_P._Bodala1">Indu P. Bodala</a></li>
+      <li><a href="https://openreview.net/profile?id=~Shelly_Vishwakarma1">Shelly Vishwakarma</a></li>
+    </ul>
+    <p class="affil">University of Southampton, United Kingdom</p>
+    <nav class="links" aria-label="Paper links">
+      <a class="btn" href="static/pdf/cadence.pdf">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2h9l5 5v15H6z M14 2v6h6" /></svg>Paper</a>
+      <span class="btn disabled" title="arXiv link will be added when the preprint is announced">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4l16 16M20 4L4 20" /></svg>arXiv (soon)</span>
+      <a class="btn" href="https://github.com/keniel123/cadence">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 17l-5-5 5-5M16 7l5 5-5 5" /></svg>Code</a>
+      <a class="btn" href="#bibtex">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14v16l-7-4-7 4z" /></svg>BibTeX</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="teaser" aria-labelledby="tldr">
+    <figure>
+      <img src="static/img/architecture.png" alt="CADENCE architecture: a shared C-RADIOv4 encoder and structured decoder with keypoint feedback estimate SMPL-X per frame; a high-resolution hand pathway re-encodes hand crops and predicts finger pose; a temporal refiner uses temporal and kinematic-tree attention to mix learned zero-phase filters per joint and frame." width="1600" height="640">
+    </figure>
+    <p id="tldr" class="tldr">Smoothing a whole-body video estimate removes jitter, but a filter strong enough to steady the torso also flattens the finger strokes that carry meaning in sign language. CADENCE gives every joint its own learned temporal bandwidth, so the body is stabilized while hand motion survives.</p>
+  </section>
+
+  <section aria-labelledby="abstract-h">
+    <h2 id="abstract-h">Abstract</h2>
+    <p>Whole-body SMPL-X estimators recover body, hand, and face meshes from single images, but applied frame by frame to video they produce jittery motion. Smoothing the output removes the jitter at a cost that body-only benchmarks do not measure: a temporal filter strong enough to steady the torso also flattens the fast finger strokes that carry meaning in sign language and gesture. We present CADENCE, a whole-body SMPL-X system for monocular video designed around this trade-off. A per-frame estimator built on a shared C-RADIOv4 encoder, with a high-resolution hand pathway that reuses the same encoder on hand crops, produces each frame's estimate. An offline temporal refiner then filters the SMPL-X rotation sequence: attention along the kinematic tree selects, for every joint and every frame, a mixture of learned zero-phase filters, so the torso is smoothed while fast finger strokes pass through. On 3DPW, the refiner reduces acceleration error from 17.4 to 5.4&nbsp;mm/s&sup2; while lowering PA-MPJPE from 41.9 to 40.2&nbsp;mm; generic smoothers applied to the same predictions reach 6.2 to 7.7&nbsp;mm/s&sup2;. On SignAvatars/How2Sign sign-language sequences, the refiner has the lowest hand jitter among the compared smoothers while keeping a hand-speed peak amplitude of 0.98, against 0.35 for a SmoothNet retrained on the full SMPL-X vector. The per-frame estimator also obtains the lowest full-body mesh error (25.7&nbsp;mm) and hand joint error (8.3&nbsp;mm) among the compared methods on EHF.</p>
+  </section>
+
+  <section aria-labelledby="tradeoff-h">
+    <h2 id="tradeoff-h">Smoothing without erasing the hands</h2>
+    <p>Every smoother below takes the same per-frame CADENCE predictions on SignAvatars/How2Sign sign-language sequences. Moving left means less hand jitter; moving up means more of each hand stroke's peak speed survives (1.0 matches the reference). Generic smoothers buy stability by flattening strokes. A single-rate version of our refiner does the same. The per-joint bandwidth is what moves CADENCE up and to the left.</p>
+
+    <div class="viz-root" id="tradeoff">
+      <div class="viz-head">
+        <p class="viz-title">Hand jitter vs. hand-speed peak amplitude</p>
+        <ul class="legend" aria-label="Legend">
+          <li><span class="key key-ours"></span>CADENCE refiner</li>
+          <li><span class="key key-other"></span>Other smoothers</li>
+          <li><span class="key key-ref"></span>Per-frame input (no smoothing)</li>
+        </ul>
+      </div>
+      <div class="viz-scroll">
+      <svg class="viz-svg" role="img" aria-labelledby="tradeoff-desc" viewBox="0 0 720 400" preserveAspectRatio="xMidYMid meet">
+        <desc id="tradeoff-desc">Scatter plot. CADENCE refiner: jitter 1.29, peak amplitude 0.98. SmoothNet-WB: 1.59, 0.35. Gaussian: 1.43, 0.49. One-Euro: 1.89, 0.66. Moving average: 2.22, 0.58. Savitzky-Golay: 3.25, 0.76. Single-rate refiner: 1.50, 0.50. Per-frame input: 8.02, 1.18.</desc>
+      </svg>
+      </div>
+      <div class="tooltip" role="status" aria-live="polite" hidden></div>
+      <p class="viz-note">Data: Table 2 of the paper. Peak-A is measured against pseudo ground truth; the per-frame input overshoots it (1.18). Full numbers are in the table below.</p>
+    </div>
+  </section>
+
+  <section aria-labelledby="results-h">
+    <h2 id="results-h">Results</h2>
+
+    <h3>Temporal smoothing</h3>
+    <div class="grid2">
+      <div class="table-wrap">
+        <table>
+          <caption>3DPW, same per-frame input for every row (mm; Accel in mm/s&sup2;)</caption>
+          <thead><tr><th scope="col">Method</th><th scope="col">PA-MPJPE ↓</th><th scope="col">MPJPE ↓</th><th scope="col">Accel ↓</th></tr></thead>
+          <tbody>
+            <tr class="muted"><th scope="row">Per-frame</th><td>41.9</td><td>61.7</td><td>17.4</td></tr>
+            <tr><th scope="row">Gaussian (σ=2)</th><td>41.5</td><td>61.1</td><td>7.0</td></tr>
+            <tr><th scope="row">Moving average</th><td>41.5</td><td>61.1</td><td>6.6</td></tr>
+            <tr><th scope="row">One-Euro</th><td>50.5</td><td>70.3</td><td>6.2</td></tr>
+            <tr><th scope="row">Savitzky–Golay</th><td>41.6</td><td>61.4</td><td>7.6</td></tr>
+            <tr><th scope="row">SmoothNet-WB</th><td>42.5</td><td>61.9</td><td>7.7</td></tr>
+            <tr><th scope="row">Single-rate refiner</th><td>41.7</td><td>61.2</td><td>5.7</td></tr>
+            <tr class="ours"><th scope="row">CADENCE refiner</th><td><b>40.2</b></td><td><b>58.1</b></td><td><b>5.4</b></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <caption>SignAvatars/How2Sign sign language (hand metrics)</caption>
+          <thead><tr><th scope="col">Method</th><th scope="col">Jitter ↓</th><th scope="col">Peak-R ↑</th><th scope="col">Peak-A ↑</th></tr></thead>
+          <tbody>
+            <tr class="muted"><th scope="row">Per-frame</th><td>8.02</td><td>0.93</td><td>1.18</td></tr>
+            <tr><th scope="row">SmoothNet-WB</th><td>1.59</td><td>0.81</td><td>0.35</td></tr>
+            <tr><th scope="row">Gaussian (σ=2)</th><td>1.43</td><td>0.62</td><td>0.49</td></tr>
+            <tr><th scope="row">One-Euro</th><td>1.89</td><td>0.83</td><td>0.66</td></tr>
+            <tr><th scope="row">Moving average</th><td>2.22</td><td>0.78</td><td>0.58</td></tr>
+            <tr><th scope="row">Savitzky–Golay</th><td>3.25</td><td>0.83</td><td>0.76</td></tr>
+            <tr><th scope="row">Single-rate refiner</th><td>1.50</td><td>0.62</td><td>0.50</td></tr>
+            <tr class="ours"><th scope="row">CADENCE refiner</th><td><b>1.29</b></td><td><b>0.90</b></td><td><b>0.98</b></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <figure class="wide">
+      <img src="static/img/temporal_peaks.jpg" alt="Sign-language clip: wrist acceleration and finger speed over time for per-frame predictions, a Savitzky-Golay smoother, and the CADENCE refiner." loading="lazy">
+      <figcaption>On one sign-language clip, a Savitzky–Golay filter tuned to the same residual wrist jitter as the CADENCE refiner (2.5 vs. 2.6&nbsp;mm/frame²) keeps 46% of the peak finger speed; CADENCE keeps 99%.</figcaption>
+    </figure>
+
+    <h3>Expressive whole-body accuracy (EHF)</h3>
+    <div class="table-wrap narrow">
+      <table>
+        <caption>EHF, Procrustes-aligned errors in mm. Hand and face are wrist- and neck-aligned.</caption>
+        <thead>
+          <tr><th scope="col" rowspan="2">Method</th><th scope="colgroup" colspan="3">P-MVE ↓</th><th scope="colgroup" colspan="2">P-MPJPE ↓</th></tr>
+          <tr><th scope="col">Full</th><th scope="col">Hand</th><th scope="col">Face</th><th scope="col">Body</th><th scope="col">Hand</th></tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">PyMAF-X</th><td>50.2</td><td><b>10.2</b></td><td>5.5</td><td>52.8</td><td>10.3</td></tr>
+          <tr><th scope="row">SMPLer-X-L</th><td>37.1</td><td>14.1</td><td><b>5.0</b></td><td>–</td><td>–</td></tr>
+          <tr><th scope="row">Multi-HMR</th><td>28.2</td><td>10.8</td><td>5.3</td><td>–</td><td>–</td></tr>
+          <tr><th scope="row">NLF-L+fit</th><td>26.0</td><td>20.7</td><td>6.3</td><td>26.1</td><td>21.8</td></tr>
+          <tr class="ours"><th scope="row">CADENCE</th><td><b>25.7</b></td><td>12.2</td><td>5.1</td><td><b>20.6</b></td><td><b>8.3</b></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="small">On 3DPW, CADENCE's acceleration error (5.4) is lower than WHAM, TRAM, TCMR and MPS-Net (6.7–7.4) and slightly above the body-only GVHMR and GENMO (5.0, 5.2), while also predicting hands and face. Body-focused methods such as SAM&nbsp;3D&nbsp;Body have lower body joint error. See the paper for the full comparison.</p>
+  </section>
+
+  <section aria-labelledby="qual-h">
+    <h2 id="qual-h">Qualitative results</h2>
+    <div class="gallery">
+      <img src="static/img/qual_6.jpg" alt="CADENCE reconstruction of a person gesturing indoors" loading="lazy">
+      <img src="static/img/qual_9.jpg" alt="CADENCE reconstruction of a signer in front of a green screen" loading="lazy">
+      <img src="static/img/qual_5.jpg" alt="CADENCE reconstruction of a person in motion outdoors" loading="lazy">
+      <img src="static/img/qual_14.jpg" alt="CADENCE reconstruction of a person standing outdoors" loading="lazy">
+    </div>
+    <figure class="wide">
+      <img src="static/img/temporal_grid.jpg" alt="Consecutive frames of input video and CADENCE SMPL-X overlays for athletic motion, classroom interaction, and sign language." loading="lazy">
+      <figcaption>Consecutive frames across activities: input video above, CADENCE SMPL-X overlay below.</figcaption>
+    </figure>
+    <figure class="wide">
+      <img src="static/img/hand_pathway.jpg" alt="Hand crops with the base whole-body hand prediction, the hand pathway prediction, and the target." loading="lazy">
+      <figcaption>The high-resolution hand pathway: input crop, whole-body hand estimate, after the pathway, and target.</figcaption>
+    </figure>
+  </section>
+
+  <section aria-labelledby="bibtex-h" id="bibtex">
+    <h2 id="bibtex-h">BibTeX</h2>
+    <div class="bib">
+      <button type="button" class="copy" data-target="bibtex-code">Copy</button>
+      <pre><code id="bibtex-code">@article{peart2026cadence,
+  title   = {{CADENCE}: Temporally Coherent Whole-Body Human Mesh Recovery
+             that Preserves Expressive Hand Motion},
+  author  = {Peart, Keniel and Chauhan, Jagmohan and Bodala, Indu P. and
+             Vishwakarma, Shelly},
+  journal = {arXiv preprint},
+  year    = {2026}
+}</code></pre>
+    </div>
+  </section>
+
+  <section aria-labelledby="ack-h">
+    <h2 id="ack-h">Acknowledgements</h2>
+    <p class="small">The authors acknowledge the use of the IRIDIS X High Performance Computing Facility and the Southampton-Wolfson AI Research Machine (SWARM) GPU cluster, funded by the Wolfson Foundation, at the University of Southampton. SMPL-X, 3DPW, EHF, AGORA, UBody, and SignAvatars/How2Sign are used under their respective research licenses.</p>
+  </section>
+</main>
+
+<footer class="wrap foot">
+  <p>© 2026 the authors.</p>
+</footer>
+
+<script src="static/js/main.js" defer></script>
+</body>
+</html>
