@@ -89,11 +89,13 @@ python demo/run_images.py --input photos/ --output out/
 
 ```python
 import cv2
+import numpy as np
 from cadence import CadencePipeline
 
 pipe = CadencePipeline.from_pretrained("weights", smplx_dir="body_models")
 rgb = cv2.cvtColor(cv2.imread("frame.jpg"), cv2.COLOR_BGR2RGB)
 z = pipe.estimate_frame(rgb, person_box)        # (341,) per-frame + hand pathway
+z_clip = np.stack(per_frame_estimates)          # (T, 341): estimate_frame output for each frame of a clip
 z_seq = pipe.refine_sequence(z_clip)            # (T, 341) temporal refiner
 verts, joints = pipe.mesh(z_seq)                # pelvis-relative, metres
 ```
