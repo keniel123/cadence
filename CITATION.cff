@@ -25,5 +25,10 @@ preferred-citation:
       given-names: Indu P.
     - family-names: Vishwakarma
       given-names: Shelly
-  journal: "arXiv preprint"
+  journal: "arXiv preprint arXiv:2611.26783"
   year: 2026
+  identifiers:
+    - type: other
+      value: "arXiv:2611.26783"
+      description: "arXiv preprint"
+  url: "https://arxiv.org/abs/2611.26783"

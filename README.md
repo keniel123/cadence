@@ -8,7 +8,7 @@ Keniel Peart · Jagmohan Chauhan · Indu P. Bodala · Shelly Vishwakarma
 
 University of Southampton
 
-[Project page](https://keniel123.github.io/cadence) · Paper (arXiv, coming soon) · [Weights](https://huggingface.co/keniel123/cadence)
+[Project page](https://keniel123.github.io/cadence) · [Paper (arXiv)](https://arxiv.org/abs/2611.26783) · [Weights](https://huggingface.co/keniel123/cadence)
 
 <img src="docs/assets/teaser.jpg" width="420" alt="CADENCE reconstruction of a signer">
 
@@ -171,7 +171,7 @@ restrict commercial use. Third-party components keep their own licences:
   title   = {{CADENCE}: Temporally Coherent Whole-Body Human Mesh Recovery
              that Preserves Expressive Hand Motion},
   author  = {Peart, Keniel and Chauhan, Jagmohan and Bodala, Indu P. and Vishwakarma, Shelly},
-  journal = {arXiv preprint},
+  journal = {arXiv preprint arXiv:2611.26783},
   year    = {2026}
 }
 ```
