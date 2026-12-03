@@ -53,14 +53,13 @@
   });
   el('line', { x1: M.l, x2: W - M.r, y1: H - M.b, y2: H - M.b }, axis);
   el('text', { class: 'axis-title', x: (M.l + W - M.r) / 2, y: H - 12, 'text-anchor': 'middle' }, svg,
-    'Hand jitter (mm per frame step, log scale), lower is smoother');
+    'Hand jitter (mm/frame², log scale)');
   el('text', { class: 'axis-title', transform: `translate(16 ${(M.t + H - M.b) / 2}) rotate(-90)`, 'text-anchor': 'middle' }, svg,
-    'Peak-A (hand-speed peak kept)');
+    'Peak amplitude ratio (ideal 1)');
 
   // reference: matching peak size
   el('line', { class: 'ref-line', x1: M.l, x2: W - M.r, y1: y(1), y2: y(1) });
   el('text', { class: 'ref-label', x: W - M.r - 4, y: y(1) - 6, 'text-anchor': 'end' }, svg, 'matches reference peak');
-  el('text', { class: 'better', x: M.l + 6, y: M.t + 12 }, svg, '↖ smoother and keeps the strokes');
 
   // points (ours drawn last so it sits on top)
   const order = DATA.filter(d => d.kind !== 'ours').concat(DATA.filter(d => d.kind === 'ours'));
@@ -75,7 +74,7 @@
       svg.querySelectorAll('g.active').forEach(n => n.classList.remove('active'));
       g.classList.add('active');
       tip.innerHTML = `<b>${d.name}</b>` +
-        `<div class="row"><span>Jitter</span><span>${d.jitter.toFixed(2)}</span></div>` +
+        `<div class="row"><span>Jitter (mm/frame²)</span><span>${d.jitter.toFixed(2)}</span></div>` +
         `<div class="row"><span>Peak-A</span><span>${d.peakA.toFixed(2)}</span></div>` +
         `<div class="row"><span>Peak-R</span><span>${d.peakR.toFixed(2)}</span></div>` +
         `<div class="row"><span>PA-MPJPE</span><span>${d.pa.toFixed(2)} mm</span></div>`;
