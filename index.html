@@ -25,7 +25,7 @@
     </ul>
     <p class="affil">University of Southampton, United Kingdom</p>
     <nav class="links" aria-label="Paper links">
-      <a class="btn" href="static/pdf/cadence.pdf">
+      <a class="btn" href="static/pdf/cadence.pdf?v=20261203">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2h9l5 5v15H6z M14 2v6h6" /></svg>Paper</a>
       <a class="btn" href="https://arxiv.org/abs/2611.26783">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6" /></svg>arXiv</a>
@@ -41,7 +41,7 @@
 
   <section class="teaser" aria-labelledby="tldr">
     <figure>
-      <img src="static/img/architecture.png" alt="CADENCE overview with structured whole-body estimation, finger-rotation replacement, and temporal refinement" width="2000" height="1000">
+      <img src="static/img/architecture.png?v=20261203" alt="CADENCE overview with structured whole-body estimation, finger-rotation replacement, and temporal refinement" width="2000" height="1000">
     </figure>
     <p id="tldr" class="tldr">CADENCE combines accurate whole-body reconstruction with adaptive temporal filtering for each joint and frame, improving stability while preserving rapid hand articulation relative to the reference motion.</p>
   </section>
@@ -130,7 +130,7 @@
     </div>
 
     <figure class="wide">
-      <img src="static/img/temporal_peaks.jpg" alt="Sign-language clip: wrist acceleration and finger speed over time for per-frame predictions, a Savitzky-Golay smoother, and the CADENCE refiner." loading="lazy">
+      <img src="static/img/temporal_peaks.jpg?v=20261203" alt="Sign-language clip: wrist acceleration and finger speed over time for per-frame predictions, a Savitzky-Golay smoother, and the CADENCE refiner." loading="lazy">
       <figcaption>On one sign-language clip, a Savitzky–Golay filter tuned to the same residual wrist jitter as the CADENCE refiner (2.5 vs. 2.6&nbsp;mm/frame&sup2;) retains 46% of the per-frame predictions’ peak finger speed; CADENCE retains 99%. These ratios use per-frame predictions as the reference for this clip.</figcaption>
     </figure>
 
@@ -210,6 +210,6 @@
   <p>© 2026 the authors.</p>
 </footer>
 
-<script src="static/js/main.js" defer></script>
+<script src="static/js/main.js?v=20261203" defer></script>
 </body>
 </html>
