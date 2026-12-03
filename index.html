@@ -10,7 +10,7 @@
   <meta property="og:image" content="https://keniel123.github.io/cadence/static/img/qual_9.jpg">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232a78d6'/%3E%3Cpath d='M6 20 Q11 8 16 16 T26 12' stroke='white' stroke-width='3' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="static/css/style.css?v=20261203-gallery">
+  <link rel="stylesheet" href="static/css/style.css?v=20261203-comparison">
 </head>
 <body>
 
@@ -176,21 +176,45 @@
       <img src="static/img/qual_14.jpg" alt="CADENCE reconstruction of a person standing outdoors" loading="lazy">
     </div>
     <h3>Sign-language videos</h3>
-    <p class="small">Input video on the left and CADENCE mesh overlay on the right. Use the controls to play, pause, seek, or view full screen.</p>
-    <figure class="wide">
-      <video controls muted loop playsinline preload="none" poster="static/video/overlay_signlang_S44.jpg" aria-label="Sign-language reconstruction, sequence S44" aria-describedby="video-s44-caption" width="1820" height="512">
-        <source src="static/video/overlay_signlang_S44.mp4" type="video/mp4">
-        <a href="static/video/overlay_signlang_S44.mp4">Download sequence S44</a>
-      </video>
-      <figcaption id="video-s44-caption">Sign-language sequence S44.</figcaption>
-    </figure>
-    <figure class="wide">
-      <video controls muted loop playsinline preload="none" poster="static/video/overlay_signlang_S201.jpg" aria-label="Sign-language reconstruction, sequence S201" aria-describedby="video-s201-caption" width="1820" height="512">
-        <source src="static/video/overlay_signlang_S201.mp4" type="video/mp4">
-        <a href="static/video/overlay_signlang_S201.mp4">Download sequence S201</a>
-      </video>
-      <figcaption id="video-s201-caption">Sign-language sequence S201.</figcaption>
-    </figure>
+    <p class="small">Drag the divider to compare the input and CADENCE overlay. Clips loop silently. Use Play or Pause to control each comparison.</p>
+    <div class="comparison-grid">
+      <figure class="comparison-card" data-comparison>
+        <div class="comparison-stage" style="--split: 50%">
+          <video class="comparison-output" muted loop playsinline preload="none" poster="static/video/overlay_signlang_S44.jpg" aria-label="CADENCE overlay, sequence S44">
+            <source src="static/video/overlay_signlang_S44.webm" type="video/webm">
+          </video>
+          <div class="comparison-input">
+            <video muted loop playsinline preload="none" poster="static/video/overlay_signlang_S44.jpg" aria-label="Input video, sequence S44">
+              <source src="static/video/overlay_signlang_S44.webm" type="video/webm">
+            </video>
+          </div>
+          <span class="comparison-label input-label">Input</span>
+          <span class="comparison-label output-label">CADENCE overlay</span>
+          <span class="comparison-divider" aria-hidden="true"><span>↔</span></span>
+          <input class="comparison-slider" type="range" min="0" max="100" value="50" aria-label="Reveal input or CADENCE overlay for S44" aria-valuetext="50% input, 50% CADENCE overlay">
+        </div>
+        <figcaption><span>Sign-language sequence S44</span><button type="button" class="comparison-toggle" aria-label="Play sequence S44">Play</button></figcaption>
+        <p class="comparison-status small" role="status" hidden>Video playback is unavailable. <a href="static/video/overlay_signlang_S44.mp4">Download the original clip</a>.</p>
+      </figure>
+      <figure class="comparison-card" data-comparison>
+        <div class="comparison-stage" style="--split: 50%">
+          <video class="comparison-output" muted loop playsinline preload="none" poster="static/video/overlay_signlang_S201.jpg" aria-label="CADENCE overlay, sequence S201">
+            <source src="static/video/overlay_signlang_S201.webm" type="video/webm">
+          </video>
+          <div class="comparison-input">
+            <video muted loop playsinline preload="none" poster="static/video/overlay_signlang_S201.jpg" aria-label="Input video, sequence S201">
+              <source src="static/video/overlay_signlang_S201.webm" type="video/webm">
+            </video>
+          </div>
+          <span class="comparison-label input-label">Input</span>
+          <span class="comparison-label output-label">CADENCE overlay</span>
+          <span class="comparison-divider" aria-hidden="true"><span>↔</span></span>
+          <input class="comparison-slider" type="range" min="0" max="100" value="50" aria-label="Reveal input or CADENCE overlay for S201" aria-valuetext="50% input, 50% CADENCE overlay">
+        </div>
+        <figcaption><span>Sign-language sequence S201</span><button type="button" class="comparison-toggle" aria-label="Play sequence S201">Play</button></figcaption>
+        <p class="comparison-status small" role="status" hidden>Video playback is unavailable. <a href="static/video/overlay_signlang_S201.mp4">Download the original clip</a>.</p>
+      </figure>
+    </div>
     <h3>Reconstruction examples</h3>
     <figure class="wide">
       <img src="static/img/temporal_grid.jpg" alt="Consecutive frames of input video and CADENCE SMPL-X overlays for athletic motion, classroom interaction, and sign language." loading="lazy">
@@ -228,5 +252,6 @@
 </footer>
 
 <script src="static/js/main.js?v=20261203" defer></script>
+  <script src="static/js/comparisons.js?v=20261203-comparison" defer></script>
 </body>
 </html>
