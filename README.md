@@ -14,21 +14,53 @@ University of Southampton
 
 </div>
 
-CADENCE recovers whole-body SMPL-X (body, hands and face) from monocular video.
-Smoothing a per-frame whole-body estimate removes jitter, but a filter strong
-enough to steady the torso also flattens the fast finger strokes that carry
-meaning in sign language. CADENCE smooths every joint at its own learned rate,
-so the body is stabilised while hand motion survives.
-
-The system has three stages, each usable on its own:
+CADENCE reconstructs whole-body SMPL-X motion from monocular video. A structured
+per-frame estimator, a shared-encoder hand pathway, and an offline temporal
+refiner address spatial accuracy and temporal consistency across body, hands,
+and face. The refiner predicts adaptive mixtures of symmetric temporal filters
+for each joint and frame.
 
 | Stage | What it does | Paper |
 |---|---|---|
-| **Per-frame estimator** | C-RADIOv4 backbone + 6-layer structured decoder with keypoint-token feedback and wrist-ROI attention → SMPL-X per frame | Sec. 3.1 |
-| **Hand pathway** | Re-encodes each hand crop with the same backbone (hand-only LoRA), samples features at 21 hand keypoints and regresses finger pose | Sec. 3.2 |
-| **Temporal refiner** | Kinematic-tree attention over the SMPL-X rotation sequence picks, for every joint and frame, a mix of learned zero-phase filters (multi-rate): hands keep fast strokes, the body is smoothed | Sec. 3.3 |
+| **Whole-body estimator** | Shared C-RADIOv4 features and a six-layer structured decoder with 56 parameter queries, 55 keypoint tokens, projected-joint feedback, and wrist-region features | Sec. 3.1 |
+| **Hand pathway** | Reuses the encoder on 256 × 256 hand crops with hand-specific LoRA and keypoint-guided features. Predictions replace the 15 finger rotations of each hand | Sec. 3.2 |
+| **Temporal refiner** | Temporal and kinematic-tree attention predict four filter-mixing coefficients per joint and frame. Pose-only inference uses 32-frame windows with a hop of 16 | Sec. 3.3 |
 
-<p align="center"><img src="docs/assets/architecture.png" width="900" alt="CADENCE architecture"></p>
+<p align="center"><img src="docs/assets/architecture.png" width="1000" alt="CADENCE whole-body estimation, finger-rotation replacement, and temporal refinement"></p>
+
+<p align="center"><img src="docs/assets/temporal_refiner.png" width="1000" alt="Temporal attention, kinematic-tree attention, clip context, and adaptive symmetric filtering. Lower traces are conceptual"></p>
+
+## Results
+
+The revised manuscript evaluates spatial reconstruction, temporal stability,
+and reference-relative hand-motion preservation together.
+
+| Evaluation | Per-frame input | CADENCE refiner |
+|---|---:|---:|
+| 3DPW PA-MPJPE (mm, lower is better) | 41.9 | 40.2 |
+| 3DPW acceleration error (mm/frame², lower is better) | 17.4 | 5.4 |
+| SignAvatars/How2Sign hand jitter (mm/frame², lower is smoother) | 8.021 | 1.286 |
+| SignAvatars/How2Sign peak recall | 0.93 | 0.90 |
+| SignAvatars/How2Sign peak amplitude ratio (ideal 1) | 1.18 | 0.98 |
+
+Acceleration uses unscaled second differences. Hand jitter is a prediction-only
+smoothness proxy. Peak recall and amplitude on sign-language sequences use
+pseudo-ground-truth motion. These measurements assess kinematic motion
+preservation.
+
+| EHF configuration | Full-body P-MVE (mm) | Hand P-MVE (mm) | Hand P-MPJPE (mm) |
+|---|---:|---:|---:|
+| Whole-body estimator | 25.7 | 22.6 | 14.5 |
+| Whole-body estimator + hand refinement | — | 12.2 | 8.3 |
+
+Table 5 of the manuscript evaluates the whole-body estimator alone, frame by
+frame on AGORA and UBody. The EHF hand-refined full-body mesh measurement is
+unreported. Temporal evaluation compares methods using the same stored
+per-frame inputs. The individual effects of tree conditioning, frame-dependent
+mixing, and peak-preservation supervision have not been isolated.
+
+[Read the revised manuscript](docs/cadence.pdf) ·
+[arXiv record](https://arxiv.org/abs/2611.26783)
 
 ## Installation
 
@@ -52,9 +84,10 @@ python scripts/download_weights.py      # CADENCE weights (+ MediaPipe hand mode
 ```
 
 The C-RADIOv4-SO400M backbone ([NVIDIA RADIO](https://github.com/NVlabs/RADIO)) and the
-YOLO11 person detector are downloaded automatically on first run. CADENCE's
-final-stage backbone adaptation is stored as rank-32 factors in
-`cadence_per_frame.pt` and merged into the public RADIO weights at load time.
+YOLO11 person detector are downloaded automatically on first run. The released
+per-frame checkpoint contains rank-32 encoder correction factors, which the
+loader merges into the public RADIO weights to reconstruct the released encoder.
+The hand pathway additionally enables its own rank-8 LoRA adapters for hand crops.
 
 **SMPL-X** must be downloaded from <https://smpl-x.is.tue.mpg.de> (free registration)
 and placed as:
@@ -124,9 +157,13 @@ Each frame is a 341-d vector; rotations use the continuous 6-D representation
 | EHF | `python eval/eval_ehf.py --data <EHF>` | P-MVE all/hand/face, P-MPJPE body/hand |
 | 3DPW | `python eval/eval_3dpw.py --root <3DPW> [--temporal]` | PA-MPJPE, MPJPE, Accel |
 | EMDB | `python eval/eval_emdb.py --data <val npz> --images <images>` | PA-MPVPE, MPVPE, PA-MPJPE |
-| UBody | `python eval/eval_ubody.py --root <UBody> --scenes SignLanguage` | body PA-MPJPE, all/hand PA-PVE |
+| UBody | `python eval/eval_ubody.py --root <UBody> --scenes SignLanguage --no-hands` | body PA-MPJPE, all/hand PA-PVE |
 
-Each script documents the expected dataset layout at the top.
+Each script documents the expected dataset layout at the top. UBody's
+`--no-hands` setting selects the frame-wise whole-body configuration reported in
+Table 5. For EHF, run both the default hand-refined setting and `--no-hands` to
+compare the configurations in Table 4. Video demos run all three stages by
+default. The temporal refiner operates offline.
 
 **Numerical notes.** Inference uses bf16 autocast. The released weights reproduce
 the research checkpoint's backbone to within 2.4e-7 per weight; under bf16 this
