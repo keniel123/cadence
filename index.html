@@ -10,7 +10,7 @@
   <meta property="og:image" content="https://keniel123.github.io/cadence/static/img/qual_9.jpg">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232a78d6'/%3E%3Cpath d='M6 20 Q11 8 16 16 T26 12' stroke='white' stroke-width='3' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="static/css/style.css?v=20261203-comparison">
+  <link rel="stylesheet" href="static/css/style.css?v=20261203-summary">
 </head>
 <body>
 
@@ -39,143 +39,22 @@
 
 <main class="wrap">
 
-  <section class="teaser" aria-labelledby="tldr">
-    <figure>
-      <img src="static/img/architecture.png?v=20261203" alt="CADENCE overview with structured whole-body estimation, finger-rotation replacement, and temporal refinement" width="2000" height="1000">
-    </figure>
-    <p id="tldr" class="tldr">CADENCE combines accurate whole-body reconstruction with adaptive temporal filtering for each joint and frame, improving stability while preserving rapid hand articulation relative to the reference motion.</p>
-  </section>
-
-  <section aria-labelledby="abstract-h">
+<section aria-labelledby="abstract-h">
     <h2 id="abstract-h">Abstract</h2>
     <p>Whole-body human mesh recovery from monocular video requires accurate spatial reconstruction and temporal consistency across the body, hands, and face. Independent frame-wise estimation often introduces temporal jitter, while smoothing can attenuate rapid expressive articulations. We present CADENCE, a framework for temporally coherent whole-body SMPL-X recovery with fine-grained hand reconstruction. A structured per-frame estimator and a keypoint-guided hand pathway share a visual encoder. An offline temporal refiner combines temporal and kinematic-tree attention to predict adaptive mixtures of symmetric temporal filters for each joint and frame. On 3DPW, refinement reduces acceleration error from 17.4 to 5.4&nbsp;mm/frame&sup2; while improving PA-MPJPE from 41.9 to 40.2&nbsp;mm. On SignAvatars/How2Sign sequences, CADENCE achieves the lowest hand jitter among the evaluated configurations, with a hand-speed peak amplitude ratio of 0.98 relative to pseudo-ground-truth motion, compared with 0.35 for a whole-body adaptation of SmoothNet. On EHF, the whole-body estimator achieves a full-body mesh error of 25.7&nbsp;mm, and hand refinement achieves a hand joint error of 8.3&nbsp;mm. These results support evaluating expressive recovery through spatial accuracy, temporal stability, and preservation of rapid local articulation.</p>
   </section>
 
-  <section aria-labelledby="method-h">
-    <h2 id="method-h">Adaptive temporal refinement</h2>
-    <p>Temporal and kinematic-tree attention combine rotation tracks and their first and second temporal differences. A clip-level context conditions the selector, which predicts four filter-mixing coefficients for each joint and frame. The refiner uses pose-only input and processes overlapping 32-frame windows offline.</p>
-    <figure class="wide">
-      <img src="static/img/temporal_refiner.png" alt="Temporal refiner with temporal attention, two-hop tree attention, mean-pooled clip context, and adaptive symmetric filter mixtures" loading="lazy">
-      <figcaption>The lower trajectories and selector heatmap are conceptual illustrations. The filter bank is trainable, and its effective mixture varies across joints and frames.</figcaption>
+  <section aria-labelledby="architecture-h">
+    <h2 id="architecture-h">Architecture</h2>
+    <figure class="wide architecture">
+      <img src="static/img/architecture.png?v=20261203" alt="CADENCE architecture: structured whole-body estimation, shared-encoder hand refinement, and adaptive temporal refinement" loading="lazy">
+      <figcaption>A shared visual encoder supports whole-body estimation and detailed hand reconstruction. An offline temporal refiner adapts its filtering to each joint and frame to reduce jitter while preserving rapid hand articulation.</figcaption>
     </figure>
-    <details>
-      <summary>Learned temporal kernels</summary>
-      <figure class="wide">
-        <img src="static/img/learned_filter_bank.png" alt="Trained filter weights and individual frequency-response magnitudes" loading="lazy">
-        <figcaption>Filters extracted from the trained checkpoint retain distinct responses with modest changes from initialisation. These responses describe individual kernels. Adaptive mixing and rotation projection give the full refiner no single global frequency response.</figcaption>
-      </figure>
-    </details>
-  </section>
-
-  <section aria-labelledby="tradeoff-h">
-    <h2 id="tradeoff-h">Temporal stability and hand-motion preservation</h2>
-    <p>Every smoother below uses the same stored per-frame CADENCE predictions on SignAvatars/How2Sign. Lower hand jitter indicates greater temporal smoothness, while a peak amplitude ratio near 1 matches the pseudo-ground-truth reference. Each point represents one evaluated configuration. The comparison highlights the trade-off between stability and peak preservation.</p>
-
-    <div class="viz-root" id="tradeoff">
-      <div class="viz-head">
-        <p class="viz-title">Hand jitter vs. hand-speed peak amplitude</p>
-        <ul class="legend" aria-label="Legend">
-          <li><span class="key key-ours"></span>CADENCE refiner</li>
-          <li><span class="key key-other"></span>Other smoothers</li>
-          <li><span class="key key-ref"></span>Per-frame input (no smoothing)</li>
-        </ul>
-      </div>
-      <div class="viz-scroll">
-      <svg class="viz-svg" role="img" aria-labelledby="tradeoff-desc" viewBox="0 0 720 400" preserveAspectRatio="xMidYMid meet">
-        <desc id="tradeoff-desc">Scatter plot. CADENCE refiner: jitter 1.29, peak amplitude 0.98. SmoothNet-WB: 1.59, 0.35. Gaussian: 1.43, 0.49. One-Euro: 1.89, 0.66. Moving average: 2.22, 0.58. Savitzky-Golay: 3.25, 0.76. Single-rate refiner: 1.50, 0.50. Per-frame input: 8.02, 1.18.</desc>
-      </svg>
-      </div>
-      <div class="tooltip" role="status" aria-live="polite" hidden></div>
-      <p class="viz-note">Data: Table 2 of the paper. Peak-A is measured against pseudo ground truth; the per-frame input overshoots it (1.18). Full numbers are in the table below.</p>
-    </div>
-  </section>
-
-  <section aria-labelledby="results-h">
-    <h2 id="results-h">Results</h2>
-
-    <h3>Temporal smoothing</h3>
-    <div class="grid2">
-      <div class="table-wrap">
-        <table>
-          <caption>3DPW, same per-frame input for every row (mm; Accel in mm/frame&sup2;)</caption>
-          <thead><tr><th scope="col">Method</th><th scope="col">PA-MPJPE ↓</th><th scope="col">MPJPE ↓</th><th scope="col">Accel ↓</th></tr></thead>
-          <tbody>
-            <tr class="muted"><th scope="row">Per-frame</th><td>41.9</td><td>61.7</td><td>17.4</td></tr>
-            <tr><th scope="row">Gaussian (σ=2)</th><td>41.5</td><td>61.1</td><td>7.0</td></tr>
-            <tr><th scope="row">Moving average</th><td>41.5</td><td>61.1</td><td>6.6</td></tr>
-            <tr><th scope="row">One-Euro</th><td>50.5</td><td>70.3</td><td>6.2</td></tr>
-            <tr><th scope="row">Savitzky–Golay</th><td>41.6</td><td>61.4</td><td>7.6</td></tr>
-            <tr><th scope="row">SmoothNet-WB</th><td>42.5</td><td>61.9</td><td>7.7</td></tr>
-            <tr><th scope="row">Single-rate refiner</th><td>41.7</td><td>61.2</td><td>5.7</td></tr>
-            <tr class="ours"><th scope="row">CADENCE refiner</th><td><b>40.2</b></td><td><b>58.1</b></td><td><b>5.4</b></td></tr>
-          </tbody>
-        </table>
-      </div>
-      <div class="table-wrap">
-        <table>
-          <caption>SignAvatars/How2Sign hand metrics. Jitter in mm/frame&sup2;; Peak-R and Peak-A are dimensionless.</caption>
-          <thead><tr><th scope="col">Method</th><th scope="col">Jitter ↓</th><th scope="col">Peak-R ↑</th><th scope="col">Peak-A (ideal 1)</th></tr></thead>
-          <tbody>
-            <tr class="muted"><th scope="row">Per-frame</th><td>8.02</td><td>0.93</td><td>1.18</td></tr>
-            <tr><th scope="row">SmoothNet-WB</th><td>1.59</td><td>0.81</td><td>0.35</td></tr>
-            <tr><th scope="row">Gaussian (σ=2)</th><td>1.43</td><td>0.62</td><td>0.49</td></tr>
-            <tr><th scope="row">One-Euro</th><td>1.89</td><td>0.83</td><td>0.66</td></tr>
-            <tr><th scope="row">Moving average</th><td>2.22</td><td>0.78</td><td>0.58</td></tr>
-            <tr><th scope="row">Savitzky–Golay</th><td>3.25</td><td>0.83</td><td>0.76</td></tr>
-            <tr><th scope="row">Single-rate refiner</th><td>1.50</td><td>0.62</td><td>0.50</td></tr>
-            <tr class="ours"><th scope="row">CADENCE refiner</th><td><b>1.29</b></td><td><b>0.90</b></td><td><b>0.98</b></td></tr>
-          </tbody>
-        </table>
-      </div>
-    </div>
-
-    <figure class="wide">
-      <img src="static/img/temporal_peaks.jpg?v=20261203" alt="Sign-language clip: wrist acceleration and finger speed over time for per-frame predictions, a Savitzky-Golay smoother, and the CADENCE refiner." loading="lazy">
-      <figcaption>On one sign-language clip, a Savitzky–Golay filter tuned to the same residual wrist jitter as the CADENCE refiner (2.5 vs. 2.6&nbsp;mm/frame&sup2;) retains 46% of the per-frame predictions’ peak finger speed; CADENCE retains 99%. These ratios use per-frame predictions as the reference for this clip.</figcaption>
-    </figure>
-
-    <h3>Expressive whole-body accuracy (EHF)</h3>
-    <div class="table-wrap narrow">
-      <table>
-        <caption>EHF, Procrustes-aligned errors in mm. Hand and face are wrist- and neck-aligned. Whole-body and hand-refined configurations are reported separately; dashes indicate unreported measurements.</caption>
-        <thead>
-          <tr><th scope="col" rowspan="2">Method</th><th scope="colgroup" colspan="3">P-MVE ↓</th><th scope="colgroup" colspan="2">P-MPJPE ↓</th></tr>
-          <tr><th scope="col">Full</th><th scope="col">Hand</th><th scope="col">Face</th><th scope="col">Body</th><th scope="col">Hand</th></tr>
-        </thead>
-        <tbody>
-          <tr><th scope="row">PyMAF-X</th><td>50.2</td><td><b>10.2</b></td><td>5.5</td><td>52.8</td><td>10.3</td></tr>
-          <tr><th scope="row">SMPLer-X-L</th><td>37.1</td><td>14.1</td><td><b>5.0</b></td><td>–</td><td>–</td></tr>
-          <tr><th scope="row">Multi-HMR</th><td>28.2</td><td>10.8</td><td>5.3</td><td>–</td><td>–</td></tr>
-          <tr><th scope="row">NLF-L+fit</th><td>26.0</td><td>20.7</td><td>6.3</td><td>26.1</td><td>21.8</td></tr>
-          <tr class="ours"><th scope="row">CADENCE whole-body</th><td><b>25.7</b></td><td>22.6</td><td>5.1</td><td><b>20.6</b></td><td>14.5</td></tr>
-          <tr class="ours"><th scope="row">CADENCE + hands</th><td>—</td><td>12.2</td><td>—</td><td>—</td><td><b>8.3</b></td></tr>
-        </tbody>
-      </table>
-    </div>
-    <p class="small">The controlled 3DPW smoothing comparison uses identical per-frame inputs. The manuscript reports published body reconstruction comparisons separately. Its limitations include pseudo-ground-truth hand motion and the absence of isolated component ablations.</p>
-    <h3>Frame-wise whole-body accuracy</h3>
-    <div class="table-wrap narrow">
-      <table>
-        <caption>CADENCE whole-body estimator alone on AGORA validation and UBody, evaluated frame by frame. Mesh errors are in mm.</caption>
-        <thead><tr><th scope="col">Dataset / region</th><th scope="col">PA-PVE ↓</th><th scope="col">PVE ↓</th></tr></thead>
-        <tbody>
-          <tr><th scope="row">AGORA, full body</th><td>42.4</td><td>70.8</td></tr>
-          <tr><th scope="row">UBody, full body</th><td>29.3</td><td>58.3</td></tr>
-          <tr><th scope="row">UBody, hands</th><td>5.9</td><td>28.2</td></tr>
-        </tbody>
-      </table>
-    </div>
   </section>
 
   <section aria-labelledby="qual-h">
     <h2 id="qual-h">Qualitative results</h2>
-    <div class="gallery">
-      <img src="static/img/qual_6.jpg" alt="CADENCE reconstruction of a person gesturing indoors" loading="lazy">
-      <img src="static/img/qual_9.jpg" alt="CADENCE reconstruction of a signer in front of a green screen" loading="lazy">
-      <img src="static/img/qual_5.jpg" alt="CADENCE reconstruction of a person in motion outdoors" loading="lazy">
-      <img src="static/img/qual_14.jpg" alt="CADENCE reconstruction of a person standing outdoors" loading="lazy">
-    </div>
-    <h3>Sign-language videos</h3>
+<h3>Sign-language videos</h3>
     <p class="small">Drag the divider to compare the input and CADENCE overlay. Clips loop silently. Use Play or Pause to control each comparison.</p>
     <div class="comparison-grid">
       <figure class="comparison-card" data-comparison>
@@ -215,7 +94,7 @@
         <p class="comparison-status small" role="status" hidden>Video playback is unavailable. <a href="static/video/overlay_signlang_S201.mp4">Download the original clip</a>.</p>
       </figure>
     </div>
-    <h3>Reconstruction examples</h3>
+    <h3>Whole-body and hand reconstruction</h3>
     <figure class="wide">
       <img src="static/img/temporal_grid.jpg" alt="Consecutive frames of input video and CADENCE SMPL-X overlays for athletic motion, classroom interaction, and sign language." loading="lazy">
       <figcaption>Consecutive frames across activities: input video above, CADENCE SMPL-X overlay below.</figcaption>
@@ -241,17 +120,14 @@
     </div>
   </section>
 
-  <section aria-labelledby="ack-h">
-    <h2 id="ack-h">Acknowledgements</h2>
-    <p class="small">The authors acknowledge the use of the IRIDIS X High Performance Computing Facility and the Southampton-Wolfson AI Research Machine (SWARM) GPU cluster, funded by the Wolfson Foundation, at the University of Southampton. SMPL-X, 3DPW, EHF, AGORA, UBody, and SignAvatars/How2Sign are used under their respective research licences.</p>
-  </section>
 </main>
 
 <footer class="wrap foot">
+  <details><summary>Acknowledgements</summary><p>The authors acknowledge the use of the IRIDIS X High Performance Computing Facility and the Southampton-Wolfson AI Research Machine (SWARM) GPU cluster, funded by the Wolfson Foundation, at the University of Southampton. SMPL-X, 3DPW, EHF, AGORA, UBody, and SignAvatars/How2Sign are used under their respective research licences.</p></details>
   <p>© 2026 the authors.</p>
 </footer>
 
-<script src="static/js/main.js?v=20261203" defer></script>
+<script src="static/js/main.js?v=20261203-summary" defer></script>
   <script src="static/js/comparisons.js?v=20261203-comparison" defer></script>
 </body>
 </html>

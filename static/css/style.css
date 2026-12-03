@@ -66,7 +66,7 @@ img { max-width: 100%; height: auto; display: block; }
 .wrap { max-width: 980px; margin: 0 auto; padding: 0 16px; }
 
 /* ---------- hero ---------- */
-.hero { padding: 64px 0 28px; text-align: center; }
+.hero { padding: 44px 0 20px; text-align: center; }
 .hero h1 { margin: 0; font-weight: 700; letter-spacing: -0.01em; }
 .hero .name {
   display: block; font-size: clamp(40px, 8vw, 64px); line-height: 1.05;
@@ -94,23 +94,20 @@ img { max-width: 100%; height: auto; display: block; }
 .btn.disabled { background: var(--surface-2); color: var(--text-3); cursor: default; }
 
 /* ---------- sections ---------- */
-section { margin: 56px 0; }
+section { margin: 36px 0; }
 h2 { font-size: 28px; margin: 0 0 14px; letter-spacing: -0.01em; }
 h3 { font-size: 19px; margin: 32px 0 12px; color: var(--text-2); }
 p { margin: 0 0 14px; }
 .small { font-size: 15px; color: var(--text-2); }
 
-.teaser figure { margin: 0; padding: 14px; background: #ffffff; border: 1px solid var(--border); border-radius: 14px; }
-.tldr { margin-top: 18px; font-size: 19px; line-height: 1.55; color: var(--text); }
+.architecture { padding: 12px; background: #fff; border: 1px solid var(--border); border-radius: 12px; }
+figure.architecture img { border: 0; }
+.architecture figcaption { color: #52514e; }
 
 figure.wide { margin: 28px 0 0; }
 figure.wide img { border-radius: 10px; border: 1px solid var(--border); background: #fff; }
 figure.wide video { display: block; width: 100%; height: auto; border-radius: 10px; border: 1px solid var(--border); background: #000; }
 figcaption { margin-top: 10px; font-size: 15px; color: var(--text-2); }
-
-.gallery { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; align-items: start; }
-.gallery img { border-radius: 8px; width: 100%; height: auto; border: 1px solid var(--border); }
-@media (max-width: 600px) { .gallery { grid-template-columns: 1fr; } }
 
 .comparison-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
 .comparison-card { margin: 0; min-width: 0; }
@@ -132,60 +129,6 @@ figcaption { margin-top: 10px; font-size: 15px; color: var(--text-2); }
 .comparison-toggle:hover { border-color: var(--accent); }
 @media (max-width: 600px) { .comparison-grid { grid-template-columns: 1fr; } }
 
-/* ---------- tables ---------- */
-.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
-@media (max-width: 820px) { .grid2 { grid-template-columns: 1fr; } }
-.table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); }
-.table-wrap.narrow { max-width: 640px; }
-table { border-collapse: collapse; width: 100%; font-size: 15px; font-variant-numeric: tabular-nums; }
-caption { caption-side: top; text-align: left; padding: 12px 14px 6px; font-size: 14px; color: var(--text-2); }
-th, td { padding: 7px 14px; text-align: right; white-space: nowrap; }
-th[scope="row"], thead th:first-child { text-align: left; font-weight: 500; }
-thead th { font-weight: 600; color: var(--text-2); border-bottom: 1px solid var(--border); }
-thead th[scope="colgroup"] { text-align: center; }
-tbody tr + tr th, tbody tr + tr td { border-top: 1px solid var(--grid); }
-tr.muted { color: var(--text-3); }
-tr.ours { background: var(--accent-soft); }
-tr.ours th { font-weight: 700; }
-
-/* ---------- chart ---------- */
-.viz-root { position: relative; margin-top: 20px; padding: 18px 18px 12px; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; }
-.viz-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px 20px; }
-.viz-title { margin: 0; font-weight: 600; }
-.legend { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 14px; color: var(--text-2); }
-.legend li { display: inline-flex; align-items: center; gap: 7px; }
-.key { width: 11px; height: 11px; border-radius: 50%; display: inline-block; }
-.key-ours { background: var(--series-ours); }
-.key-other { background: var(--series-other); }
-.key-ref { border: 2px solid var(--series-other); background: transparent; }
-.viz-scroll { overflow-x: auto; margin: 8px -6px 0; padding: 0 6px; }
-.viz-svg { width: 100%; min-width: 560px; height: auto; display: block; overflow: visible; }
-.viz-svg .grid line { stroke: var(--grid); stroke-width: 1; }
-.viz-svg .axis line, .viz-svg .axis path { stroke: var(--axis); stroke-width: 1; }
-.viz-svg text { fill: var(--text-2); font-size: 13px; font-family: inherit; }
-.viz-svg .axis-title { fill: var(--text-2); font-size: 13px; font-weight: 600; }
-.viz-svg .ref-line { stroke: var(--text-3); stroke-dasharray: 4 4; stroke-width: 1; }
-.viz-svg .ref-label { fill: var(--text-3); font-size: 12px; }
-.viz-svg .pt { stroke: var(--surface); stroke-width: 2; }
-.viz-svg .pt.ours { fill: var(--series-ours); }
-.viz-svg .pt.other { fill: var(--series-other); }
-.viz-svg .pt.ref { fill: var(--surface); stroke: var(--series-other); stroke-width: 2; }
-.viz-svg .lbl { fill: var(--text-2); font-size: 13px; }
-.viz-svg .lbl.ours { fill: var(--text); font-weight: 700; }
-.viz-svg .hit { fill: transparent; cursor: pointer; }
-.viz-svg .better { fill: var(--text-3); font-size: 12px; }
-.viz-svg g.active .pt { stroke: var(--text); }
-.viz-note { margin: 8px 0 0; font-size: 13px; color: var(--text-3); }
-.tooltip {
-  position: absolute; pointer-events: none; z-index: 2; min-width: 180px;
-  background: var(--surface); color: var(--text); border: 1px solid var(--border);
-  border-radius: 10px; padding: 9px 12px; font-size: 13px; line-height: 1.5;
-  box-shadow: 0 6px 24px rgba(0,0,0,0.12);
-}
-.tooltip b { display: block; margin-bottom: 2px; font-size: 14px; }
-.tooltip .row { display: flex; justify-content: space-between; gap: 16px; color: var(--text-2); }
-.tooltip .row span:last-child { color: var(--text); font-variant-numeric: tabular-nums; }
-
 /* ---------- bibtex ---------- */
 .bib { position: relative; }
 pre { margin: 0; padding: 18px; overflow-x: auto; background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; font-size: 14px; line-height: 1.5; }
@@ -198,3 +141,7 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
 .copy:hover { color: var(--text); border-color: var(--accent); }
 
 .foot { padding: 24px 16px 48px; color: var(--text-3); font-size: 14px; border-top: 1px solid var(--border); }
+
+.foot details { margin-bottom: 16px; }
+.foot summary { cursor: pointer; }
+.foot details p { margin-top: 10px; }
